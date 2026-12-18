@@ -1,91 +1,108 @@
-# StayEase — Hotel Room Reservation System
+# StayEase
 
-A room booking system for a hotel in Kandy, split into two projects:
+**A full-stack hotel reservation system for a lakeside hotel in Kandy, Sri Lanka.**
 
+Guests can compare 30 rooms across the Sunrise and Sunset wings, check availability and reserve a stay. Hotel staff use a separate dashboard to track arrivals, review outstanding balances and manage rooms.
+
+[Mobile preview](docs/mobile.jpg) · [Booking walkthrough](#booking-walkthrough) · [Run locally](#run-locally) · [REST API](#rest-api) · [Testing](#testing)
+
+![StayEase desktop homepage with a lakeside pool, date picker and guest selector](docs/homepage.jpg)
+
+## Booking walkthrough
+
+1. **Find a room.** Choose check-in and check-out dates and a guest count. Narrow the results by wing, room type or cooling option.
+2. **Reserve the dates.** Sign in and select an available room. A pending reservation blocks those dates. Guests can still change the dates while the reservation is pending.
+3. **Confirm the stay.** Pay a simulated booking fee equal to **20% of one night's rate**. The system confirms the reservation and deducts the fee from the total.
+4. **Manage the booking.** Guests can pay the remaining balance, check notifications and review a room once they have a confirmed booking. Cancelling a reservation releases its dates.
+
+For example, three nights at LKR 12,000 per night cost **LKR 36,000**. The booking fee is **LKR 2,400**, leaving **LKR 33,600** to pay.
+
+> **Demo payments only.** StayEase records simulated payments without charging a card. Use fictional details when trying the checkout.
+
+## Inside the project
+
+| Layer | Technology | Responsibilities |
+| --- | --- | --- |
+| [Frontend](frontend/) | HTML, CSS, JavaScript | Responsive guest pages, admin dashboard and shared [API client](frontend/js/app.js) |
+| [Backend](backend/src/main/java/com/hotel/RuSiri/) | Java 21, Spring Boot 4, Spring Security, JWT | REST endpoints, authentication, role checks and booking rules |
+| [Persistence](backend/src/main/java/com/hotel/RuSiri/Repository/) | Spring Data JPA, MySQL | Users, rooms, reservations, payments, reviews and notifications |
+| [API tests](api-test/ApiSmokeTest.java) | Java HTTP client | End-to-end requests against a running local server |
+
+The [reservation service](backend/src/main/java/com/hotel/RuSiri/Service/Reservation/ReservationService.java) checks date conflicts. A guest can check in on the day another guest checks out. The [payment service](backend/src/main/java/com/hotel/RuSiri/Service/Payment/PaymentService.java) calculates the fee and balance on the server and rejects duplicate payments of the same type.
+
+## Run locally
+
+You'll need JDK 21, MySQL and a static file server such as Python 3 or VS Code Live Server. The backend includes the Maven Wrapper.
+
+### 1. Clone the repository
+
+```sh
+git clone https://github.com/denethdewapriya/StayEase.git
+cd StayEase
 ```
-StayEase/
-├── backend/      Spring Boot 4 REST API (Java 21, MySQL, JWT)   → http://localhost:8080
-├── frontend/     HTML, CSS, JavaScript (no frameworks)          → http://127.0.0.1:5500
-├── api-test/     ApiSmokeTest.java – tests every CRUD operation
-└── StayEase.code-workspace   open this in VS Code
+
+### 2. Configure the backend
+
+Start MySQL and create a local database named `RuSiri_db`, or use a MySQL account with permission to create it. The application uses port 3306 and updates the schema on startup.
+
+Set the following environment variables in your terminal or in a private IntelliJ run configuration for `RuSiriApplication`. Keep the values out of Git.
+
+| Variable | When needed | Value |
+| --- | --- | --- |
+| `MYSQL_USER` | Every start | MySQL username with access to the database |
+| `MYSQL_PASSWORD` | Every start | Password for that MySQL account |
+| `MYSQL_HOST` | Optional | Defaults to `localhost` |
+| `STAYEASE_JWT_SECRET` | Every start | Base64-encoded signing key. Generate once with `openssl rand -base64 32` and reuse across restarts |
+| `STAYEASE_ADMIN_EMAIL` | First admin setup | Email for the administrator account |
+| `STAYEASE_ADMIN_PASSWORD` | First admin setup | Unique password of at least 16 characters and at most 72 bytes. Generate one with `openssl rand -hex 24` |
+
+### 3. Start the API
+
+From the repository root, run the following in the configured shell. In IntelliJ, run `RuSiriApplication` instead if you set the variables there.
+
+```sh
+cd backend
+./mvnw spring-boot:run
 ```
 
-## 1. Run the backend
+On Windows, use `mvnw.cmd spring-boot:run`. Open [the rooms endpoint](http://localhost:8080/api/rooms) to check the server. The [startup seeder](backend/src/main/java/com/hotel/RuSiri/Config/DataSeeder.java) adds 30 sample rooms when the rooms table is empty.
 
-Start MySQL. In IntelliJ, open Run → Edit Configurations → RuSiriApplication and set these environment variables in a private run configuration. Keep them outside Git.
+After verifying the first admin login, remove both admin variables from the server configuration and restart. The administrator account persists in MySQL.
 
-- `MYSQL_USER` and `MYSQL_PASSWORD` for a MySQL user with access to `RuSiri_db`.
-- `STAYEASE_JWT_SECRET` from `openssl rand -base64 32`. Store this value privately and reuse it across restarts. A fresh key invalidates previously issued tokens.
-- On a new database, set `STAYEASE_ADMIN_EMAIL` and `STAYEASE_ADMIN_PASSWORD` to create the first administrator. Generate a unique password with `openssl rand -hex 24` and save it in a password manager.
-- **Upgrading an existing database** — Before allowing access, use the existing admin email and a new password, and set `STAYEASE_RESET_ADMIN=true` for one startup. This only resets a matching administrator. Repeat for any other affected accounts.
+<details>
+<summary>Reset an existing administrator password</summary>
 
-Run RuSiriApplication or use `mvn spring-boot:run` in backend with the same environment. Verify sign-in at the frontend, then remove the reset flag and both admin variables from the server configuration and restart. The API listens on port 8080. An empty rooms table gets 30 sample rooms.
+Set the existing administrator's email, a new password and `STAYEASE_RESET_ADMIN=true` for one startup. Verify the new login, then remove the reset flag and both admin variables and restart. Changing the JWT signing key also invalidates tokens signed with the old key.
 
-## 2. Run the frontend in VS Code
+</details>
 
-1. Open `StayEase.code-workspace` (or just the `frontend` folder) in VS Code.
-2. Install the **Live Server** extension (VS Code will suggest it).
-3. Right-click `frontend/index.html` → **Open with Live Server**.
-4. The site opens at **http://127.0.0.1:5500**.
+### 4. Open the frontend
 
-The frontend calls the API address in `frontend/js/config.js`
-(`http://localhost:8080`). Change it there if the backend runs somewhere else.
-If the backend isn't running, every page shows a red notice at the top.
+In a second terminal, run this from the repository root.
 
-## 3. Test every CRUD operation
-
-With the backend running, from the `StayEase` folder:
-
-```
-# Set STAYEASE_ADMIN_EMAIL and STAYEASE_ADMIN_PASSWORD in this test shell first.
-java api-test/ApiSmokeTest.java
+```sh
+python3 -m http.server 5500 --bind 127.0.0.1 --directory frontend
 ```
 
-72 checks: create / read / update / delete for users, rooms, reservations,
-payments, reviews and notifications, plus permissions and business rules.
+Open [StayEase](http://127.0.0.1:5500/). Alternatively, open [index.html](frontend/index.html) with VS Code Live Server. If you change the API address, update [config.js](frontend/js/config.js).
 
-## Demo walkthrough (for presenting)
+## REST API
 
-| As a guest | As the admin |
-|---|---|
-| Create an account | **Overview**: revenue, balance owed, next arrivals |
-| Search dates on the home page, filter rooms by wing / type / cooling | **Rooms**: add, edit, deactivate, reopen |
-| Open a room, check availability, reserve | **Reservations**: change status, cancel |
-| Pay the booking fee, then the balance | **Payments**: view all, delete a record |
-| My bookings: change dates, cancel, write a review | **Users**: edit, deactivate, activate |
-| Edit / delete your review, read notifications | **Reviews**: remove a review |
-| Profile: edit details, change password, payment history | |
+The default API base URL is `http://localhost:8080/api`. For protected routes, include the login token in the `Authorization: Bearer <token>` header.
 
-## Frontend pages
+| Operation | Method and path |
+| --- | --- |
+| Create an account | `POST /users/register` |
+| Sign in | `POST /users/login` |
+| Find available rooms | `GET /rooms/available?checkIn=YYYY-MM-DD&checkOut=YYYY-MM-DD` |
+| Reserve a room | `POST /reservations` |
+| View my bookings | `GET /reservations/my` |
+| Cancel a booking | `DELETE /reservations/{id}/cancel` |
+| Record a simulated payment | `POST /payments` |
+| View all reservations as an administrator | `GET /reservations` |
 
-| File | Who | What |
-|---|---|---|
-| `index.html` | everyone | Home: date search, the two wings, room types, hotel gallery, reviews |
-| `rooms.html` | everyone | All rooms with filters and sorting |
-| `room.html?id=` | everyone | Photo gallery, amenities, live availability, reviews, reserve |
-| `login.html`, `register.html` | everyone | Sign in / create account (with validation) |
-| `bookings.html` | guest | Pay, change dates, cancel, review |
-| `payment.html?reservation=` | guest | Booking fee → balance, payment record |
-| `reviews.html` | everyone / guest | All reviews; write, edit, delete your own |
-| `notifications.html` | signed in | Read, mark read, mark all read, delete |
-| `profile.html` | signed in | Edit details, change password, payment history |
-| `about.html` | everyone | About, how booking works, contact form |
-| `admin.html` | admin | Dashboard + management of all data |
-
-Shared code: `css/app.css` (one stylesheet for every page) and `js/app.js`
-(API calls, login session, navigation, dialogs, formatting).
-
-## Design
-
-| | |
-|---|---|
-| Fonts | **Bricolage Grotesque** (headings) and **Plus Jakarta Sans** (text). Both are bundled in `frontend/fonts`, so they work without internet. Open Font License. |
-| Colours | Light blue theme: royal-to-sky gradient (`#2563eb` → `#38bdf8`) for main buttons, pale blue backgrounds, navy text and footer. Amber and violet only mark sunrise / sunset rooms. |
-| Buttons | Pill-shaped: gradient primary with a soft glow, white outline, soft blue, frosted glass (over photos), and red for delete actions. |
-| Layout | Rounded photo frames, frosted-glass panels, room cards that lift on hover, sections that fade in on scroll (turned off for people who prefer reduced motion), and layouts for phones, tablets and desktops. |
-| Photos | All in `frontend/images` (hotel photos) and `frontend/images/rooms` (one per room, named by room number, e.g. `A-101.jpg`). Drop in a photo with a room's number to give that room its own picture. |
-
-## API
+<details>
+<summary>Full endpoint reference</summary>
 
 | Area | Endpoints |
 |---|---|
@@ -96,13 +113,20 @@ Shared code: `css/app.css` (one stylesheet for every page) and `js/app.js`
 | Reviews | `POST /api/reviews`, `GET /api/reviews`, `GET /api/reviews/my`, `GET /api/reviews/room/{roomId}`, `PUT /api/reviews/update/{id}`, `DELETE /api/reviews/delete/{id}` |
 | Notifications | `GET /api/notifications`, `GET /api/notifications/unread-count`, `PUT /api/notifications/{id}/read`, `PUT /api/notifications/read-all`, `DELETE /api/notifications/{id}` |
 
-Errors come back as `{"message": "..."}` with status 400 (rule broken), 401 (not signed in),
-403 (not allowed) or 404 (not found).
+</details>
 
-## Business rules
+## Testing
 
-- Booking fee = 20% of one night; paying it confirms the booking. The balance can be paid any time after.
-- Pending and confirmed bookings block a room's dates; cancelled ones free them.
-- Only pending bookings can change dates. No past dates.
-- A guest can review a room once, and only after a confirmed booking of it.
-- Rooms and users are never hard-deleted: they are deactivated, and can be reopened / re-activated.
+Use a dedicated local test database. The [smoke test](api-test/ApiSmokeTest.java) creates and modifies records, including users, rooms and reservations. With the API running, set `STAYEASE_ADMIN_EMAIL` and `STAYEASE_ADMIN_PASSWORD` in the test shell for that database. Run this from the repository root.
+
+```sh
+java api-test/ApiSmokeTest.java
+```
+
+The checks cover guest and administrator permissions, conflicting reservations, cancellation, payment order, reviews and notifications.
+
+## About the project
+
+I built StayEase as my first full-stack project. The application tracks reservations and payments separately. That lets a guest hold dates before paying, confirm the stay with a deposit and see exactly what remains due.
+
+**Original developer** · [@denethdewapriya](https://github.com/denethdewapriya)
