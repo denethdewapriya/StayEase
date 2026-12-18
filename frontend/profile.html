@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Profile — StayEase</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/plus-jakarta-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header id="nav"></header>
+<main>
+  <div class="banner-frame"><section class="banner">
+    <img src="images/room1.jpg" alt="">
+    <div class="wrap"><div class="crumbs glass"><a href="index.html">Home</a> / Account</div>
+      <h1>Your profile</h1><p>Keep your details current so the front desk can reach you.</p></div>
+  </section></div>
+  <div class="wrap" style="padding-top:28px;padding-bottom:72px">
+    <div class="two-col" style="align-items:start">
+      <form class="panel stack" id="profileForm" novalidate>
+        <div class="panel-head"><h3>Personal details</h3><span id="roleTag"></span></div>
+        <div class="form-grid">
+          <div class="field"><label for="firstName">First name</label><input class="input" id="firstName" name="firstName"></div>
+          <div class="field"><label for="lastName">Last name</label><input class="input" id="lastName" name="lastName"></div>
+          <div class="field"><label for="username">Username</label><input class="input" id="username" name="username" required></div>
+          <div class="field"><label for="phoneNumber">Phone</label><input class="input" id="phoneNumber" name="phoneNumber" type="tel" required></div>
+          <div class="field full"><label for="email">Email</label><input class="input" id="email" name="email" type="email" required><span class="hint">Changing your email signs you out so you can sign in with the new one.</span></div>
+          <div class="field full"><label for="nic">NIC number</label><input class="input" id="nic" name="nic" required></div>
+        </div>
+        <div><button class="btn btn-primary" id="saveBtn">Save details</button></div>
+      </form>
+
+      <form class="panel stack" id="pwForm" novalidate>
+        <div class="panel-head"><h3>Change password</h3></div>
+        <div class="field"><label for="cur">Current password</label><input class="input" type="password" id="cur" autocomplete="current-password"></div>
+        <div class="field"><label for="nw">New password</label><input class="input" type="password" id="nw" autocomplete="new-password"><span class="hint">At least 6 characters</span></div>
+        <div class="field"><label for="nw2">Repeat new password</label><input class="input" type="password" id="nw2" autocomplete="new-password"></div>
+        <div><button class="btn btn-primary" id="pwBtn">Change password</button></div>
+      </form>
+    </div>
+
+    <section class="panel" id="payments" style="margin-top:20px">
+      <div class="panel-head"><h3>Payment history</h3></div>
+      <div id="payList"><div class="skel" style="height:60px"></div></div>
+    </section>
+  </div>
+</main>
+<footer id="footer"></footer>
+<script src="js/config.js"></script>
+<script src="js/app.js"></script>
+<script>
+let me = null;
+if (App.init({ page: "profile", need: "ANY" })) load();
+
+async function load() {
+  try {
+    me = await loadMe();
+    for (const k of ["firstName", "lastName", "username", "phoneNumber", "email", "nic"]) $("#" + k).value = me[k] || "";
+    $("#roleTag").innerHTML = `<span class="pill plain">${me.role === "ADMIN" ? "Administrator" : "Guest"}</span>`;
+  } catch (e) { toast(e.message, "bad"); }
+  if (Auth.isAdmin) { $("#payments").classList.add("hidden"); return; }
+  try {
+    const pays = await API("/payments/my");
+    $("#payList").innerHTML = pays.length ? `<div class="table-wrap"><table class="data"><thead><tr><th>Date</th><th>Booking</th><th>Room</th><th>For</th><th>Method</th><th class="num">Amount</th></tr></thead><tbody>
+      ${pays.map(p => `<tr><td>${fmt.dateTime(p.paymentDate)}</td><td><a href="payment.html?reservation=${p.reservationId}">#${p.reservationId}</a></td><td>${esc(p.roomNumber)}</td>
+      <td>${p.type === "BOOKING_FEE" ? "Booking fee" : "Balance"}</td><td>${fmt.title(p.paymentMethod)}</td><td class="num">${fmt.money(p.amount)}</td></tr>`).join("")}</tbody></table></div>`
+      : `<p class="muted" style="margin:0">No payments yet.</p>`;
+  } catch (e) { $("#payList").innerHTML = `<p class="muted">${esc(e.message)}</p>`; }
+}
+
+$("#profileForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const form = e.currentTarget, d = formData(form);
+  if (!d.username.trim() || !d.phoneNumber.trim() || !d.nic.trim()) return showFormError(form, "Username, phone and NIC are required.");
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email)) return showFormError(form, "Enter a valid email address.");
+  showFormError(form, null);
+  const emailChanged = d.email.trim().toLowerCase() !== me.email;
+  try {
+    await withBusy($("#saveBtn"), () => API("/users/" + me.id, { method: "PUT", body: d }), { silent: true });
+    if (emailChanged) { toast("Email changed. Please sign in again."); setTimeout(() => { Auth.clear(); location.href = "login.html"; }, 1200); return; }
+    toast("Details saved."); Auth.setName(""); load(); renderNav("profile");
+  } catch (ex) { showFormError(form, ex.message); }
+});
+
+$("#pwForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const form = e.currentTarget, cur = $("#cur").value, nw = $("#nw").value;
+  if (!cur) return showFormError(form, "Enter your current password.");
+  if (nw.length < 6) return showFormError(form, "New password must be at least 6 characters.");
+  if (nw !== $("#nw2").value) return showFormError(form, "The new passwords don't match.");
+  showFormError(form, null);
+  try {
+    await withBusy($("#pwBtn"), () => API("/users/change-password", { method: "PUT", body: { currentPassword: cur, newPassword: nw } }), { silent: true });
+    form.reset(); toast("Password changed.");
+  } catch (ex) { showFormError(form, ex.message); }
+});
+</script>
+</body>
+</html>

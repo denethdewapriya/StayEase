@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Room — StayEase</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/plus-jakarta-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header id="nav"></header>
+<main>
+  <div class="wrap">
+    <div class="row" style="margin:28px 0 0;gap:8px;font-size:.9rem;font-weight:600"><a href="index.html" style="text-decoration:none;color:var(--ink-3)">Home</a><span style="color:var(--ink-3)">/</span><a href="rooms.html" style="text-decoration:none">Rooms</a><span style="color:var(--ink-3)">/</span><span id="crumbRoom">Room</span></div>
+    <div class="detail" id="detail">
+      <div class="skel" style="aspect-ratio:4/3"></div>
+      <div class="skel" style="height:360px"></div>
+    </div>
+  </div>
+</main>
+<footer id="footer"></footer>
+<script src="js/config.js"></script>
+<script src="js/app.js"></script>
+<script src="js/room.js"></script>
+</body>
+</html>

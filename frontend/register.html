@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Create account — StayEase</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/plus-jakarta-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header id="nav"></header>
+<main class="auth">
+  <div class="auth-art"><img src="images/rooms-bg.jpg" alt="">
+    <p class="cap">Your lakeside stay starts here.</p>
+    <div class="proof glass"><div class="ava-row"><img src="images/rooms/A-121.jpg" alt=""><img src="images/rooms/B-111.jpg" alt=""><img src="images/rooms/A-104.jpg" alt=""></div><span><strong>30 rooms</strong> in two wings, bookable online in minutes</span></div>
+  </div>
+  <div class="auth-form">
+    <form class="box stack" id="regForm" novalidate style="max-width:520px">
+      <div><h1>Create your account</h1><p class="muted">You'll use this to book, pay and review your stays.</p></div>
+      <div class="form-grid">
+        <div class="field"><label for="firstName">First name</label><input class="input" id="firstName" name="firstName" autocomplete="given-name"></div>
+        <div class="field"><label for="lastName">Last name</label><input class="input" id="lastName" name="lastName" autocomplete="family-name"></div>
+        <div class="field"><label for="username">Username</label><input class="input" id="username" name="username" autocomplete="username" required></div>
+        <div class="field"><label for="phoneNumber">Phone</label><input class="input" id="phoneNumber" name="phoneNumber" type="tel" autocomplete="tel" placeholder="07X XXX XXXX" required></div>
+        <div class="field full"><label for="email">Email</label><input class="input" type="email" id="email" name="email" autocomplete="email" required></div>
+        <div class="field full"><label for="nic">NIC number</label><input class="input" id="nic" name="nic" required placeholder="e.g. 200212345678 or 951234567V"></div>
+        <div class="field"><label for="password">Password</label><input class="input" type="password" id="password" name="password" autocomplete="new-password" minlength="6" required><span class="hint">At least 6 characters</span></div>
+        <div class="field"><label for="confirm">Confirm password</label><input class="input" type="password" id="confirm" name="confirm" autocomplete="new-password" required></div>
+      </div>
+      <button class="btn btn-primary btn-block btn-lg" id="regBtn" type="submit">Create account</button>
+      <p class="switch">Already have an account? <a href="login.html">Sign in</a></p>
+    </form>
+  </div>
+</main>
+<script src="js/config.js"></script>
+<script src="js/app.js"></script>
+<script>
+App.init({ page: "register" });
+
+function validate(d) {
+  if (!d.username.trim()) return ["username", "Choose a username."];
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email)) return ["email", "Enter a valid email address."];
+  if (!/^\+?\d[\d\s-]{8,}$/.test(d.phoneNumber.trim())) return ["phoneNumber", "Enter a valid phone number."];
+  if (!/^(\d{9}[VvXx]|\d{12})$/.test(d.nic.trim())) return ["nic", "NIC must be 9 digits + V/X, or 12 digits."];
+  if (d.password.length < 6) return ["password", "Password must be at least 6 characters."];
+  if (d.password !== d.confirm) return ["confirm", "Passwords don't match."];
+  return null;
+}
+
+$("#regForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const form = e.currentTarget, d = formData(form);
+  $$(".input", form).forEach(i => i.removeAttribute("aria-invalid"));
+  const err = validate(d);
+  if (err) { showFormError(form, err[1]); $("#" + err[0]).setAttribute("aria-invalid", "true"); $("#" + err[0]).focus(); return; }
+  showFormError(form, null);
+  delete d.confirm;
+  const btn = $("#regBtn"); btn.classList.add("loading");
+  try {
+    await API("/users/register", { method: "POST", body: d, auth: false });
+    const res = await API("/users/login", { method: "POST", body: { email: d.email, password: d.password }, auth: false });
+    Auth.save(res.token, res.role);
+    try { await loadMe(); } catch {}
+    toast("Account created. Welcome to StayEase.");
+    setTimeout(() => location.href = qs("next") || "rooms.html", 500);
+  } catch (ex) {
+    showFormError(form, ex.message);
+    btn.classList.remove("loading");
+  }
+});
+</script>
+</body>
+</html>

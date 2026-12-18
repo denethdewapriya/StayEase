@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>About __TITLE__ contact — StayEase</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/plus-jakarta-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header id="nav"></header>
+<main>
+  <div class="banner-frame"><section class="banner" style="min-height:380px">
+    <img src="images/rooms-bg1.jpg" alt="">
+    <div class="wrap">
+      <div class="crumbs glass"><a href="index.html">Home</a> / About & contact</div>
+      <h1>A lakeside hotel with two views</h1>
+      <p>Thirty rooms on the hill above Kandy Lake, a short walk from the Temple of the Tooth.</p>
+    </div>
+  </section></div>
+
+  <section class="section">
+    <div class="wrap split">
+      <div class="reveal">
+        <span class="kicker">Our story</span>
+        <h2>Built around the sun</h2>
+        <p class="lead-text">We built two wings on purpose. Wing A looks east to catch the sunrise over the hills. Wing B looks west to the lake at dusk.</p>
+        <p class="muted">Every room type — standard, superior and deluxe — is in both wings at the same price, so the only choice is which light you prefer.</p>
+        <ul class="checks">
+          <li><span class="ck" data-i="check"></span>15 rooms in each wing</li>
+          <li><span class="ck" data-i="check"></span>Two pools and a lake-view terrace</li>
+          <li><span class="ck" data-i="check"></span>Ten minutes' walk to the Temple of the Tooth</li>
+        </ul>
+      </div>
+      <div class="photo-stack reveal">
+        <img class="p1" src="images/room2.jpg" alt="Deluxe room with garden doors" loading="lazy">
+        <img class="p2" src="images/rooms-bg.jpg" alt="Sunset over the pool" loading="lazy">
+      </div>
+    </div>
+  </section>
+
+  <section class="section tint">
+    <div class="wrap">
+      <div class="section-head reveal"><div><span class="kicker">Booking</span><h2>How booking works</h2><p>Three steps from choosing a room to checking in.</p></div></div>
+      <div class="features three reveal">
+        <div class="feature"><div class="fi" data-i="calendar"></div><h4>1. Reserve</h4><p>Pick a room and your dates. The room is held for you straight away.</p></div>
+        <div class="feature"><div class="fi" data-i="card"></div><h4>2. Pay the booking fee</h4><p>20% of one night confirms the booking.</p></div>
+        <div class="feature"><div class="fi" data-i="check"></div><h4>3. Pay the balance</h4><p>Any time before you arrive, by card, transfer or cash.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="contact">
+    <div class="wrap split" style="align-items:start">
+      <div class="reveal">
+        <span class="kicker">Contact</span>
+        <h2>Talk to the front desk</h2>
+        <div class="features two" style="margin-top:20px">
+          <div class="feature"><div class="fi" data-i="pin"></div><h4>Address</h4><p>No. 12, Lake Drive, Kandy 20000</p></div>
+          <div class="feature"><div class="fi" data-i="phone"></div><h4>Phone</h4><p><a href="tel:+94812345678">+94 81 234 5678</a></p></div>
+          <div class="feature"><div class="fi" data-i="mail"></div><h4>Email</h4><p><a href="mailto:stay@stayease.lk">stay@stayease.lk</a></p></div>
+          <div class="feature"><div class="fi" data-i="clock"></div><h4>Open</h4><p>24 hours, every day</p></div>
+        </div>
+        <img src="images/map.jpg" alt="Map of Kandy showing the hotel near the lake" style="margin-top:20px;border-radius:var(--r-lg);box-shadow:var(--shadow-sm)" loading="lazy">
+      </div>
+      <form class="panel stack reveal" id="contactForm" novalidate style="box-shadow:var(--shadow)">
+        <div><h3 style="font-size:1.6rem">Send us a message</h3><p class="muted" style="margin:0">We usually reply within a few hours.</p></div>
+        <div class="field"><label for="cName">Your name</label><input class="input" id="cName" name="name" required></div>
+        <div class="field"><label for="cEmail">Email</label><input class="input" type="email" id="cEmail" name="email" required></div>
+        <div class="field"><label for="cMsg">Message</label><textarea class="textarea" id="cMsg" name="message" required></textarea></div>
+        <button class="btn btn-primary btn-lg">Open in my email app</button>
+        <p class="faint" style="margin:0">This opens your email app with the message filled in.</p>
+      </form>
+    </div>
+  </section>
+</main>
+<footer id="footer"></footer>
+<script src="js/config.js"></script>
+<script src="js/app.js"></script>
+<script>
+App.init({ page: "about" });
+$("#contactForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const f = e.currentTarget, d = formData(f);
+  if (!d.name.trim() || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email) || !d.message.trim()) return showFormError(f, "Fill in your name, a valid email and a message.");
+  showFormError(f, null);
+  location.href = `mailto:stay@stayease.lk?subject=${encodeURIComponent("Enquiry from " + d.name)}&body=${encodeURIComponent(d.message + "\n\n" + d.name + " (" + d.email + ")")}`;
+});
+</script>
+</body>
+</html>

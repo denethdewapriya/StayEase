@@ -1,0 +1,19 @@
+# macOS
+.DS_Store
+
+# IntelliJ IDEA
+.idea/
+*.iml
+
+# VS Code
+.vscode/
+
+# Java and Maven
+target/
+*.class
+*.log
+
+# Environment variables
+.env
+.env.*
+application-local.properties

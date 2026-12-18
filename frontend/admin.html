@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin — StayEase</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/plus-jakarta-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header id="nav"></header>
+<main class="admin">
+  <nav class="side" aria-label="Admin sections" id="side">
+    <div class="side-title">Manage</div>
+    <button data-tab="overview" aria-current="true"><span data-i="grid"></span>Overview</button>
+    <button data-tab="rooms"><span data-i="bed"></span>Rooms<span class="count" id="c-rooms"></span></button>
+    <button data-tab="reservations"><span data-i="calendar"></span>Reservations<span class="count" id="c-reservations"></span></button>
+    <button data-tab="payments"><span data-i="receipt"></span>Payments<span class="count" id="c-payments"></span></button>
+    <button data-tab="users"><span data-i="users"></span>Users<span class="count" id="c-users"></span></button>
+    <button data-tab="reviews"><span data-i="chat"></span>Reviews<span class="count" id="c-reviews"></span></button>
+    <a class="side-card" href="index.html" style="text-decoration:none">
+      <img src="images/rooms-bg.jpg" alt="">
+      <strong>View the guest site</strong><span>See rooms the way guests do</span>
+    </a>
+  </nav>
+  <div class="admin-main" id="view" aria-live="polite"><div class="skel" style="height:300px"></div></div>
+</main>
+<script src="js/config.js"></script>
+<script src="js/app.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>

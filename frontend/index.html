@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>StayEase — Lakeside hotel in Kandy</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/plus-jakarta-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header id="nav"></header>
+
+<main>
+  <!-- HERO -->
+  <div class="hero-frame">
+    <section class="hero">
+      <img class="hero-img" src="images/bg.jpg" alt="Sunlit loungers beside the infinity pool">
+      <div class="hero-inner wrap">
+        <div>
+          <div class="destination"><span data-i="pin"></span>Kandy, Sri Lanka</div>
+          <h1>Your lakeside<br><em>escape.</em></h1>
+          <p class="lead">Wake up to misty hills or watch the sun set over Kandy Lake. Choose your view and settle in.</p>
+          <a class="btn btn-lg explore" href="rooms.html">Explore rooms <span data-i="arrowRight"></span></a>
+        </div>
+        <div class="gallery" role="group" aria-label="Hotel photos">
+          <button aria-label="Previous photo" data-step="-1"><span data-i="arrowLeft"></span></button>
+          <span aria-live="polite" id="frame">01 / 04</span>
+          <button aria-label="Next photo" data-step="1"><span data-i="arrowRight"></span></button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- SEARCH -->
+  <div class="wrap search-wrap">
+    <form class="search" id="searchForm" aria-label="Find a room">
+      <div class="cell"><span class="ic" data-i="calendar"></span><div><label for="sIn">Check in</label><input type="date" id="sIn" name="checkIn" required></div></div>
+      <div class="cell"><span class="ic" data-i="calendar"></span><div><label for="sOut">Check out</label><input type="date" id="sOut" name="checkOut" required></div></div>
+      <div class="cell"><span class="ic" data-i="users"></span><div><label for="sGuests">Guests</label>
+        <select id="sGuests" name="guests"><option value="1">1 guest</option><option value="2" selected>2 guests</option><option value="3">3 guests</option><option value="4">4 guests</option></select></div></div>
+      <button class="btn btn-primary" type="submit"><span data-i="search"></span>Search rooms</button>
+    </form>
+  </div>
+
+  <!-- FEATURES -->
+  <section class="section" style="padding-top:48px;padding-bottom:40px">
+    <div class="wrap features reveal">
+      <div class="feature"><div class="fi" data-i="pool"></div><h4>Two pools</h4><p>An infinity pool on the lake side and a lit pool for evening swims.</p></div>
+      <div class="feature"><div class="fi" data-i="utensils"></div><h4>Breakfast on the deck</h4><p>Served from 6:30 am with a view over the water.</p></div>
+      <div class="feature"><div class="fi" data-i="wifi"></div><h4>Fast wifi everywhere</h4><p>In every room, by the pool and on the terrace.</p></div>
+      <div class="feature"><div class="fi" data-i="clock"></div><h4>24-hour front desk</h4><p>Late arrival or early taxi, someone is always here.</p></div>
+    </div>
+  </section>
+
+  <!-- WINGS -->
+  <section class="section" style="padding-top:40px">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <div><span class="kicker">Choose your view</span><h2>Two wings, two kinds of light</h2>
+          <p>Wing A faces east over the hills. Wing B faces west over the lake. Every room type is in both, at the same price.</p></div>
+      </div>
+      <div class="wings reveal">
+        <a class="wing-card sunrise" href="rooms.html?view=SUNRISE">
+          <img src="images/bg.jpg" alt="Morning sun over the water" loading="lazy">
+          <div class="wing-top"><span class="wing wing-sunrise"><span data-i="sunrise"></span>Wing A</span></div>
+          <h3>Sunrise wing</h3>
+          <p>East-facing rooms with first light on the balcony. Quiet mornings and early breakfast on the terrace.</p>
+          <span class="btn btn-white go" id="countSunrise">See sunrise rooms</span>
+        </a>
+        <a class="wing-card sunset" href="rooms.html?view=SUNSET">
+          <img src="images/rooms-bg.jpg" alt="Pink evening sky over the pool" loading="lazy">
+          <div class="wing-top"><span class="wing wing-sunset"><span data-i="sunset"></span>Wing B</span></div>
+          <h3>Sunset wing</h3>
+          <p>West-facing rooms that glow at dusk, with lake views and the best seat for the evening light.</p>
+          <span class="btn btn-white go" id="countSunset">See sunset rooms</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ROOM TYPES -->
+  <section class="section tint">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <div><span class="kicker">Rooms & suites</span><h2>Pick the room that fits your trip</h2>
+          <p>Prices are per night. Reserve with a booking fee of 20% of one night and pay the rest any time before you arrive.</p></div>
+        <a class="btn btn-ghost" href="rooms.html">View all rooms</a>
+      </div>
+      <div class="types reveal" id="types">
+        <div class="skel" style="aspect-ratio:4/5"></div><div class="skel" style="aspect-ratio:4/5"></div><div class="skel" style="aspect-ratio:4/5"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURED ROOMS -->
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <div><span class="kicker">Available now</span><h2>Rooms guests are booking</h2></div>
+        <div class="car-btns">
+          <button class="icon-btn" id="carPrev" aria-label="Previous rooms"><span data-i="chevronLeft"></span></button>
+          <button class="icon-btn" id="carNext" aria-label="Next rooms"><span data-i="chevronRight"></span></button>
+        </div>
+      </div>
+      <div class="carousel" id="featured"></div>
+    </div>
+  </section>
+
+  <!-- ABOUT SPLIT -->
+  <section class="section white">
+    <div class="wrap split">
+      <div class="photo-stack reveal">
+        <img class="p1" src="images/room3.jpg" alt="A deluxe room with garden doors" loading="lazy">
+        <img class="p2" src="images/rooms-bg1.jpg" alt="Infinity pool" loading="lazy">
+        <div class="badge-float"><span class="stars" id="avgStars"></span><span id="avgText">Loved by guests</span></div>
+      </div>
+      <div class="reveal">
+        <span class="kicker">Simple booking</span>
+        <h2>A small hotel, run simply</h2>
+        <p class="lead-text">Book online in a couple of minutes, see every booking and payment in one place, and change your dates while a booking is still pending.</p>
+        <ul class="checks">
+          <li><span class="ck" data-i="check"></span>Live availability for every room and date</li>
+          <li><span class="ck" data-i="check"></span>Pay a small booking fee now, the balance later</li>
+          <li><span class="ck" data-i="check"></span>Cancel or change dates from My bookings</li>
+        </ul>
+        <div class="facts">
+          <div><strong id="factRooms">30</strong><span>rooms</span></div>
+          <div><strong>2 pm</strong><span>check-in</span></div>
+          <div><strong>11 am</strong><span>check-out</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GALLERY -->
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head reveal"><div><span class="kicker">Gallery</span><h2>Around the hotel</h2>
+        <p>Two pools, a lake-view terrace and quiet corners to read in.</p></div></div>
+      <div class="mosaic reveal">
+        <figure><img src="images/rooms-bg1.jpg" alt="Infinity pool looking out to the water" loading="lazy"><figcaption class="glass">Infinity pool</figcaption></figure>
+        <figure><img src="images/rooms-bg2.jpg" alt="Main pool lit up in the evening" loading="lazy"><figcaption class="glass">Evening pool</figcaption></figure>
+        <figure><img src="images/room2.jpg" alt="Garden-view deluxe room" loading="lazy"><figcaption class="glass">Garden rooms</figcaption></figure>
+        <figure><img src="images/rooms-bg.jpg" alt="Palm-lined pool at sunset" loading="lazy"><figcaption class="glass">Sunset terrace</figcaption></figure>
+        <figure><img src="images/bg.jpg" alt="Sun loungers on the deck" loading="lazy"><figcaption class="glass">Sun deck</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- REVIEWS -->
+  <section class="section tint">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <div><span class="kicker">Guest reviews</span><h2>From our guests</h2></div>
+        <a class="btn btn-ghost" href="reviews.html">Read all reviews</a>
+      </div>
+      <div class="quote-grid" id="quotes"></div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="section">
+    <div class="wrap">
+      <div class="cta reveal">
+        <img src="images/rooms-bg2.jpg" alt="" loading="lazy">
+        <h2>Ready for a lakeside escape?</h2>
+        <p>Create a free account, reserve your room in minutes and confirm it with a small booking fee.</p>
+        <div class="row">
+          <a class="btn btn-white btn-lg" href="rooms.html">Find a room <span class="arrow" data-i="arrowRight" style="background:var(--brand-soft)"></span></a>
+          <a class="btn btn-glass btn-lg" href="register.html" id="ctaRegister">Create account</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer id="footer"></footer>
+<script src="js/config.js"></script>
+<script src="js/app.js"></script>
+<script src="js/home.js"></script>
+</body>
+</html>

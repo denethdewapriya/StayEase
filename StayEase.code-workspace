@@ -1,0 +1,14 @@
+{
+  "folders": [
+    { "name": "frontend (HTML, CSS, JS)", "path": "frontend" },
+    { "name": "backend (Spring Boot API)", "path": "backend" },
+    { "name": "api-test", "path": "api-test" }
+  ],
+  "settings": {
+    "liveServer.settings.port": 5500,
+    "liveServer.settings.multiRootWorkspaceName": "frontend (HTML, CSS, JS)"
+  },
+  "extensions": {
+    "recommendations": ["ritwickdey.LiveServer", "vscjava.vscode-java-pack", "vmware.vscode-boot-dev-pack"]
+  }
+}
